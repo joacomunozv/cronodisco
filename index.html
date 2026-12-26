@@ -191,6 +191,13 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app = $('#app'), au = $('#au');
+/* Audio automático: el navegador exige un toque una vez; desde ahí cada canción parte sola y se repite hasta la siguiente */
+const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+let auWant = false, auBlocked = false, auUnlocked = false;
+au.loop = true;
+function unlockAudio(){ if(auUnlocked) return; auUnlocked = true; if(!au.getAttribute('src')){ au.src = SILENT; au.play().then(() => { if(au.src === SILENT){ au.pause() } }).catch(() => { auUnlocked = false }) } else if(auWant) autoPlay() }
+function autoPlay(){ auWant = true; au.loop = true; const r = au.play(); if(r) r.then(() => { auBlocked = false; window.__auUi && window.__auUi() }).catch(() => { auBlocked = true; window.__auUi && window.__auUi() }) }
+addEventListener('pointerdown', () => { unlockAudio(); if(auWant && auBlocked && au.paused && au.getAttribute('src') && au.src !== SILENT) autoPlay() }, true);
 const cfg = window.CRONO_CONFIG || {};
 // Enlaces de ingreso antiguos volvían a ".../#admin" y Supabase agregaba "#access_token=..." detrás: se limpia antes de crear el cliente
 if(/^#admin[#&?]/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#' + location.hash.replace(/^#admin[#&?]/, ''));
@@ -299,7 +306,7 @@ VIEWS.join = () => {
     </div><button class="pri" type="submit" style="width:100%">Entrar a la sala</button></form>
     <p class="hint" id="jMsg"></p></section>`;
   $('#fJoin').onsubmit = async e => {
-    e.preventDefault(); $('#jMsg').textContent = 'Uniéndote…';
+    e.preventDefault(); unlockAudio(); $('#jMsg').textContent = 'Uniéndote…';
     const {data, error} = await sb.rpc('join_game', {p_code: $('#jCode').value, p_name: $('#jName').value});
     if(error){ $('#jMsg').innerHTML = `<span class="err">${esc(error.message)}</span>`; return }
     ls(PKEY, {code: data.code, player_id: data.player_id, name: data.name});
@@ -307,7 +314,7 @@ VIEWS.join = () => {
     VIEWS.waiting();
   };
 };
-let phCh = false, lastPaint = '', phAudio = {on: false, url: ''}, pend = null, phNow = null, lastNn = 0;
+let phCh = false, lastPaint = '', phAudio = {on: true, url: ''}, pend = null, phNow = null, lastNn = 0;
 const nextN = () => (lastNn = Math.max(Date.now(), lastNn + 1));
 /* No redibujar mientras el dedo está sobre la pantalla: así no se pierden toques */
 let touching = false, deferred = null;
@@ -361,7 +368,7 @@ function paintGame(st, me){
     tlMode = phCh && !busy ? 'challenge' : 'view';
     ctl = pend?.kind === 'challenge' ? '<p class="hint">Desafío enviado…</p>' : canCh ? `<div class="row"><button type="button" class="${phCh?'pri':''}" id="aCh" ${dis}>${phCh?'Toca una posición libre ⚔ (cancelar)':'Desafiar (−1 ficha)'}</button></div>` : (listen && v.slot!=null && iam.tokens<1 ? '<p class="hint">No tienes fichas para desafiar.</p>' : '');
   }
-  const audioBox = v.remote && listen ? `<div class="row" style="margin:0 0 12px"><button type="button" class="${phAudio.on?'':'pri'}" id="aSound" ${v.audio?'':'disabled'}>${!v.audio ? 'Cargando canción…' : phAudio.on ? '▶ Escuchar / pausar' : '🔊 Activar sonido'}</button></div>` : '';
+  const audioBox = v.remote && (listen || v.audio) ? `<div class="row" style="margin:0 0 12px"><button type="button" class="${phAudio.on?'':'pri'}" id="aSound" ${v.audio?'':'disabled'}>${!v.audio ? 'Cargando canción…' : auBlocked ? '🔊 Toca para activar el sonido' : (!au.paused ? '⏸ Pausar música' : '▶ Reanudar música')}</button></div>` : '';
   const mineTl = !mine ? `<p class="who" style="margin-top:18px">Tu línea de tiempo</p>${vTimeline({...v, slot:null, ch:[], phase:'x'}, myi, 'view')}` : '';
   app.innerHTML = `<section class="panel">
     <p class="who">Partida ${esc(st.code)} · gana quien junte ${st.win_cards} · tus fichas <span class="dots">${'●'.repeat(iam.tokens)}</span></p>
@@ -388,11 +395,13 @@ function paintGame(st, me){
   on('aSkip', () => act('skip')); on('aBuy', () => act('buy')); on('aRev', () => act('reveal')); on('aNext', () => act('next'));
   on('aSound', () => {
     if(!v.audio) return;
-    if(!phAudio.on || phAudio.url !== v.audio){ phAudio = {on: true, url: v.audio}; au.src = v.audio; au.play().catch(()=>{}); lastPaint = ''; paintGame(st, me) }
-    else if(au.paused || au.ended){ if(au.ended) au.currentTime = 0; au.play().catch(()=>{}) } else au.pause();
+    if(!phAudio.on || phAudio.url !== v.audio){ phAudio = {on: true, url: v.audio}; au.src = v.audio; autoPlay() }
+    else if(au.paused || au.ended || auBlocked){ if(au.ended) au.currentTime = 0; autoPlay() } else { auWant = false; au.pause() }
+    lastPaint = ''; paintGame(st, me);
   });
-  if(phAudio.on && v.audio && phAudio.url !== v.audio){ phAudio.url = v.audio; au.src = v.audio; au.play().catch(()=>{}) }
-  if(!v.audio && phAudio.url){ au.pause(); phAudio.url = '' }
+  if(phAudio.on && v.audio && phAudio.url !== v.audio){ phAudio.url = v.audio; au.src = v.audio; autoPlay() }
+  window.__auUi = () => { lastPaint = ''; paintGame(st, me) };
+  if(!v.audio && phAudio.url){ auWant = false; au.pause(); phAudio.url = '' }
   on('aCh', () => { phCh = !phCh; lastPaint = ''; paintGame(st, me) });
 }
 VIEWS.waiting = () => {
@@ -641,7 +650,7 @@ VIEWS.lobby = async gid => {
     $('#pAdd').value = ''; refresh();
   };
   $('#bCancel').onclick = () => confirmBox('¿Cancelar la partida?', 'Los jugadores verán que se canceló.', 'Cancelar partida', async () => { await sb.from('games').update({status:'cancelled', finished_at: new Date().toISOString()}).eq('id', gid); go('games') });
-  $('#bStart').onclick = () => startGame(g, players);
+  $('#bStart').onclick = () => { unlockAudio(); startGame(g, players) };
 };
 
 /* --- Historial --- */
@@ -761,7 +770,7 @@ let lastPl = {};
 function buildView(){
   const rev = S.phase==='reveal' || S.winner!=null, c = DECK[S.card];
   return {t: Date.now(), seq: S.seq||0, phase: S.winner!=null ? 'end' : S.phase, turn: S.turn, slot: S.slot, ch: S.ch, win: S.win, deckLeft: S.deck.length,
-    card: rev && c ? {year: c[2], artist: c[0], title: c[1], cover: COV[c[3]] || ''} : null, remote: !!S.remote, audio: S.remote && S.phase==='listen' && S.winner==null && prev.card===S.card && prev.url ? prev.url : null, res: rev ? S.res : null, named: S.named,
+    card: rev && c ? {year: c[2], artist: c[0], title: c[1], cover: COV[c[3]] || ''} : null, remote: !!S.remote, audio: S.remote && S.winner==null && prev.card===S.card && prev.url ? prev.url : null, res: rev ? S.res : null, named: S.named,
     players: S.players.map(p => ({name: p.name, tokens: p.tokens, tl: p.tl.map(k => [DECK[k][2], DECK[k][0], DECK[k][1], COV[DECK[k][3]] || ''])}))};
 }
 let bcT = null, syncChain = Promise.resolve();
@@ -844,13 +853,13 @@ async function pumpActions(){
 }
 async function prefetch(i){
   const id = DECK[i]?.[3]; prev = {id, url:null, err:null, card:i};
-  au.pause(); au.removeAttribute('src');
+  au.pause(); auWant = false; au.removeAttribute('src');
   if(!id){ prev.err = 'Sin ID de Deezer'; return paintPlayer() }
   try{
     const d = await jsonp('https://api.deezer.com/track/' + id);
     if(prev.card !== i) return;
     if(d?.album?.cover_medium && !COV[id]) covSet(id, d.album.cover_medium);
-    if(d.error || !d.preview) prev.err = 'Sin fragmento disponible'; else { prev.url = d.preview; au.src = d.preview; au.load(); if(S?.remote) sync() }
+    if(d.error || !d.preview) prev.err = 'Sin fragmento disponible'; else { prev.url = d.preview; au.src = d.preview; au.load(); autoPlay(); if(S?.remote) sync() }
   }catch(e){ if(prev.card===i) prev.err = 'Sin conexión con Deezer' }
   paintPlayer();
 }
@@ -881,14 +890,15 @@ function timeline(p, interactive){
 function paintPlayer(){
   const box = $('#player'); if(!box || !S || S.phase!=='listen') return;
   const playing = !au.paused && !au.ended;
-  const lbl = prev.err ? prev.err : !prev.url ? 'Cargando…' : playing ? 'Toca para pausar' : 'Toca para escuchar';
+  const lbl = prev.err ? prev.err : !prev.url ? 'Cargando…' : playing ? 'Sonando · toca para pausar' : auBlocked ? 'Toca la pantalla para activar el sonido' : 'Toca para escuchar';
   box.innerHTML = `<div class="deck"><button type="button" class="rec ${playing?'spin':''}" id="bPlay" aria-label="${esc(lbl)}" ${prev.url?'':'disabled'}></button><span class="playlbl">${esc(lbl)}</span></div>`;
-  $('#bPlay').onclick = () => { if(au.paused || au.ended){ if(au.ended) au.currentTime = 0; au.play().catch(()=>{}) } else au.pause() };
+  $('#bPlay').onclick = () => { if(au.paused || au.ended){ if(au.ended) au.currentTime = 0; autoPlay() } else { auWant = false; au.pause() } };
 }
 VIEWS.play = () => {
   S = ls(KEY); DECK = ls(KEY + '-deck') || [];
   if(!S || !DECK.length) return go(isHost ? 'newgame' : 'admin');
   nav([['undo','Deshacer'],['endgame','Terminar'],['games','Partidas']]);
+  window.__auUi = paintPlayer;
   render(); if(S.phase==='listen' && S.winner==null) prefetch(S.card);
   if(sb && S.gameId){
     pumpActions(); timers.push(setInterval(pumpActions, 2000)); startLive();
@@ -964,7 +974,7 @@ function render(){
   }
 }
 function reveal(){
-  snap(); au.pause();
+  snap();
   const p = P(), ok = slotOk(p.tl, S.slot, S.card);
   let msg;
   if(ok){ insertSorted(p.tl, S.card); S.slot=null; S.ch=[]; msg = '¡Correcto!' }
