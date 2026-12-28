@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juegos">
+<meta name="theme-color" content="#17181f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Juegos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Lilita+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Portada neutra: cada juego entra con su propio color, letra y objeto. */
+:root{color-scheme:dark;--ink:#fbf7ef;--soft:#b9bac6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#17181f;color:var(--ink);font:17px/1.45 "Nunito Sans",system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) max(4vw,16px) calc(28px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+main{max-width:1080px;margin:auto;display:grid;gap:18px}
+h1,h2,p{margin:0}
+h1{font-size:30px;font-weight:800}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{font-weight:600;display:grid;gap:6px;flex:1 1 170px}
+input{font:800 22px "Nunito Sans",system-ui;letter-spacing:.14em;text-transform:uppercase;min-height:52px;padding:0 16px;border-radius:14px;border:2px solid #4a4c5a;background:#0f1015;color:var(--ink);width:100%}
+button,.b{font:800 17px "Nunito Sans",system-ui;min-height:52px;padding:0 20px;border-radius:14px;border:2px solid #ffffff55;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;touch-action:manipulation}
+form button{background:var(--ink);color:#17181f;border-color:var(--ink);flex:0 1 130px}
+:is(button,a,input):focus-visible{outline:3px solid #fff;outline-offset:3px}
+#m{min-height:24px;color:var(--soft)}#m .err{color:#ff9a8d;font-weight:600}#m .b{margin:8px 8px 0 0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.g{border-radius:26px;padding:22px;display:grid;gap:12px;overflow:hidden;position:relative;min-height:290px;align-content:end}
+.g svg{position:absolute;right:-34px;top:-30px;width:210px;height:210px}
+.g h2{font-weight:400;font-size:40px;line-height:1.05}
+.g p{max-width:34ch}
+.g div{display:flex;gap:10px;flex-wrap:wrap}.g .b{flex:1 1 110px}
+.cr{background:#5c1424}.cr h2{font-family:"Archivo Black",system-ui;font-size:34px}.cr .pri{background:#ff3b74;border-color:#ff3b74;color:#2a0410}
+.ca{background:#14505c}.ca h2{font-family:"Lilita One",system-ui}.ca .pri{background:#ffb627;border-color:#ffb627;color:#2b1a00}
+.ca svg{right:-6px;top:4px;width:180px;height:180px}
+.g>:not(svg){position:relative}
+.b{white-space:nowrap}.g .b{padding:0 12px}
+form{max-width:480px}
+@media(max-width:700px){.g svg{width:150px;height:150px}.ca svg{width:130px;height:130px}.g{min-height:260px}}
+</style>
+</head>
+<body><main>
+<h1>¿A qué jugamos?</h1>
+<form id="f"><label>Código de la partida<input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><button>Entrar</button></form>
+<div id="m" role="status">El código te lleva directo al juego que corresponda.</div>
+<section class="games">
+  <article class="g cr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#17151a"/><g fill="none" stroke="#3b363f"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="22"/></g><circle cx="50" cy="50" r="15" fill="#ff3b74"/><circle cx="50" cy="50" r="3" fill="#5c1424"/></svg>
+    <h2>Cronodisco</h2><p>Escucha la canción y ubícala por año en tu línea de tiempo.</p><div><a class="b pri" href="../">Jugar</a><a class="b" href="../#admin">Crear partida</a></div></article>
+  <article class="g ca"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(14 45 45) scale(.82)"><path d="M27 12h46l13 72H14z" fill="#b5622d"/><path d="M27 12h12l-7 72H14z" fill="#d07b40"/><rect x="9" y="80" width="82" height="13" rx="6.5" fill="#7d3d18"/><rect x="24" y="8" width="52" height="9" rx="4.5" fill="#7d3d18"/></g><rect x="62" y="62" width="28" height="28" rx="6" fill="#fff6e2"/><circle cx="76" cy="76" r="5.5" fill="#d7263d"/></svg>
+    <h2>Cachos</h2><p>Dudo chileno: canta, duda, calza y obliga con tus dados en el celular.</p><div><a class="b pri" href="../cachos/">Jugar</a><a class="b" href="../cachos/#admin">Crear partida</a></div></article>
+</section>
+</main>
+<script src="../config.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), K = window.CRONO_CONFIG;
+const rpc = async (f, code) => { const r = await fetch(K.supabaseUrl + '/rest/v1/rpc/' + f, {method: 'POST', headers: {apikey: K.supabaseKey, 'Content-Type': 'application/json'}, body: JSON.stringify({p_code: code})}); if(!r.ok) throw new Error(r.status); return r.json() };
+$('#c').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') };
+$('#f').onsubmit = async e => {
+  e.preventDefault(); const code = $('#c').value, m = $('#m'); m.textContent = 'Buscando la partida…';
+  try{
+    const r = await Promise.all([rpc('game_state', code), rpc('cacho_state', code)]);
+    const open = [['Cronodisco', '../?c=' + code], ['Cachos', '../cachos/?c=' + code]].filter((_, i) => r[i] && ['lobby','playing'].includes(r[i].status));
+    if(open.length === 1){ location.href = open[0][1]; return }
+    m.innerHTML = open.length ? 'Ese código está abierto en los dos juegos. ¿A cuál entras?<br>' + open.map(([n, u]) => `<a class="b" href="${u}">${n}</a>`).join('') : '<span class="err">No hay una partida abierta con ese código.</span>';
+  }catch(x){ m.innerHTML = '<span class="err">No se pudo buscar la partida. Revisa tu conexión e intenta de nuevo.</span>' }
+};
+</script>
+</body></html>
