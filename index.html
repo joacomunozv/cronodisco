@@ -288,7 +288,7 @@ async function findDeezer(a, t){
 
 /* ===================== router ===================== */
 const params = new URLSearchParams(location.search);
-function nav(items){ $('#nav').innerHTML = items.map(([id,l,on]) => `<button type="button" data-nav="${id}" class="${on?'on':''}">${esc(l)}</button>`).join(''); $$('[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav)) }
+function nav(items){ if(!items.some(i => i[0] === 'undo')) items = [['juegos','Juegos'], ...items]; $('#nav').innerHTML = items.map(([id,l,on]) => `<button type="button" data-nav="${id}" class="${on?'on':''}">${esc(l)}</button>`).join(''); $$('[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav)) }
 function go(view, arg){ clearTimers(); $('#score').hidden = true; closeOv(); VIEWS[view](arg) }
 const VIEWS = {};
 
@@ -495,6 +495,7 @@ VIEWS.account = () => {
     if(!error){ $('#pw1').value = ''; $('#pw2').value = '' }
   };
 };
+VIEWS.juegos = () => { location.href = 'juegos/' };
 VIEWS.logout = async () => { await sb.auth.signOut(); go('admin') };
 VIEWS.admin = async () => {
   if(!sb){ app.innerHTML = `<section class="panel narrow"><h2>Falta configurar</h2><p class="hint">Agrega la URL y la clave pública de Supabase en config.js.</p></section>`; return }
