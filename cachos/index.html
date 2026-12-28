@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cachos">
+<meta name="theme-color" content="#0d2b33">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Cachos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Mesa azul petróleo, cacho de cuero, dados color hueso con el as en rojo. */
+:root{color-scheme:dark;--bg:#0d2b33;--card:#143b45;--line:#2c5c68;--ink:#fbf3e4;--soft:#a9c6cb;--acc:#ffb627;--accink:#2b1a00;
+--cuero:#b5622d;--cuero2:#7d3d18;--hueso:#fff6e2;--as:#d7263d;--ok:#4fd08a;--bad:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom);min-height:100vh}
+h1,h2,h3,.d{font-family:"Lilita One","Nunito Sans",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:28px;color:var(--acc)}h2{font-size:32px}h3{font-size:22px}
+p{margin:0}
+button,.btn{font:800 16px "Nunito Sans",system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation}
+:is(button,input,select,a):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.dudo{background:var(--as);border-color:var(--as);color:#fff}
+.danger{color:var(--bad)}
+button:disabled{opacity:.38;cursor:default}
+input,select{font:16px "Nunito Sans",system-ui,sans-serif;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:#0a2229;color:var(--ink);width:100%}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px max(3vw,16px);padding-top:max(12px,env(safe-area-inset-top))}
+header h1{margin-right:auto}
+#nav{flex-wrap:wrap}
+header button{min-height:44px;padding:0 12px;background:transparent}
+header button.on{border-color:var(--acc);color:var(--acc)}
+main{padding:8px max(3vw,16px) 40px;max-width:1280px;margin:auto}
+.narrow{max-width:520px;margin:auto}
+.panel{background:var(--card);border-radius:22px;padding:20px}
+.stack{display:grid;gap:16px}
+.soft{color:var(--soft);font-size:15px}
+.err{color:var(--bad);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 130px}
+form,.form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600}
+label.chk{display:flex;gap:12px;align-items:center;min-height:44px}
+label.chk input{width:24px;min-height:24px;flex:none;accent-color:var(--acc)}
+.codein,.code{font-family:"Lilita One",system-ui;letter-spacing:.12em;text-transform:uppercase}
+.code{font-size:clamp(52px,10vw,92px);line-height:1;color:var(--acc)}
+.lobby{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.qr{background:#fff;border-radius:16px;padding:12px;aspect-ratio:1;max-width:320px;margin:0 auto}
+.qr svg{width:100%;height:100%;display:block}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#nav>*{flex:0 0 auto}
+.pl li{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;border:2px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;min-height:56px}
+.pl li>b{flex:1 1 90px;overflow-wrap:anywhere}
+.pl button{min-height:44px;padding:0 12px;font-size:14px}
+/* dados */
+.dice{display:flex;flex-wrap:wrap;gap:8px}
+.die{width:var(--s,52px);height:var(--s,52px);flex:none;display:block}
+.die.hit rect{stroke:var(--acc);stroke-width:9}
+.die.dim{opacity:.35}
+.x{color:var(--soft);font-size:.6em}
+/* canto */
+.bid{display:flex;align-items:center;justify-content:center;gap:14px;font-size:64px;min-height:76px;text-align:center}
+.bid .d{color:var(--acc)}
+.bid small{font:800 20px "Nunito Sans",system-ui}
+.center{text-align:center;display:grid;gap:10px;align-content:center;justify-items:center}
+/* asientos */
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.seat{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:6px;justify-items:center;text-align:center;align-content:start}
+.seat.on{border-color:var(--acc);background:#1c4b56}
+.seat.out{opacity:.4}
+.seat b{overflow-wrap:anywhere;line-height:1.2}
+.seat .dice{justify-content:center;gap:5px;--s:32px}
+.seat .said{font-size:15px;color:var(--soft);min-height:22px;display:flex;gap:5px;align-items:center;--s:18px}
+.cup{width:58px;height:auto;display:block}
+.seat.on .cup{animation:shake .5s 2}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.tbl .seats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.tbl>.row>*{flex:0 1 260px}.tbl .cup{width:84px}.tbl .seat b{font-size:20px}.tbl .seat .dice{--s:42px}
+.tbl .bid{font-size:112px}.tbl .bid .die{--s:112px}.tbl .bid small{font-size:28px}
+/* celular: asientos compactos */
+.ph .seats{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.ph .seat{padding:8px 6px;border-radius:14px;gap:3px}
+.ph .seat b{font-size:15px}.ph .seat .dice{--s:22px;gap:3px}.ph .seat .said{font-size:14px;--s:15px;min-height:20px}
+.pips{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:12px}
+.pips i{width:10px;height:10px;border-radius:3px;background:var(--hueso)}
+.mine{display:flex;gap:14px;align-items:center;width:100%;min-height:92px;padding:12px 16px;text-align:left;justify-content:flex-start;border-radius:22px}
+.mine .cup{width:62px;flex:none}
+.mine .dice{--s:min(46px,10.5vw);gap:6px;flex-wrap:nowrap}.mine .cup{width:52px}
+.pintas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pintas button{padding:6px 0;min-height:56px;border-radius:12px}
+.pintas .die{--s:min(40px,10vw)}
+.pintas button[aria-pressed=true]{border-color:var(--acc);background:#1c4b56}
+.qty{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center;gap:10px}
+.qty button{font-size:28px;min-height:56px;padding:0}
+.qty .d{font-size:46px}
+.turno{font-size:26px;color:var(--acc)}
+.verd{font-size:26px}
+.verd.g{color:var(--ok)}.verd.b{color:var(--bad)}
+.win{font-size:clamp(44px,9vw,88px);color:var(--acc);overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
+.overlay .panel{max-width:560px;width:100%;display:grid;gap:14px;max-height:90vh;overflow:auto}
+.reglas li{padding-left:14px;border-left:3px solid var(--cuero)}
+@media(max-width:800px){.lobby{grid-template-columns:minmax(0,1fr)}h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Cachos</h1><span id="nav" class="row" style="flex:0 1 auto;gap:8px"></span></header>
+<main id="app"><p class="soft">Cargando…</p></main>
+<div id="ov"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem = {};
+const ls = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem(k)); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) }catch(e){ if(v === undefined) return mem[k] ?? null; mem[k] = v } };
+const BASE = location.origin + location.pathname, PKEY = 'cachos-jugador', params = new URLSearchParams(location.search);
+const REGISTRO = 'https://joacomunozv.github.io/cronodisco/#registro';
+const cfg = window.CRONO_CONFIG || {}, sb = window.supabase && cfg.supabaseUrl ? supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey) : null;
+const PINTA = [, ['as','ases'], ['tonto','tontos'], ['tren','trenes'], ['cuadra','cuadras'], ['quina','quinas'], ['sexta','sextas']];
+const pin = (q, f) => PINTA[f][q === 1 ? 0 : 1];
+const dados = n => n + (n === 1 ? ' dado' : ' dados');
+
+/* ---------- dibujos ---------- */
+const PIPS = {1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+const die = (f, c = '') => `<svg class="die ${c}" viewBox="0 0 100 100" role="img" aria-label="${PINTA[f][0]}"><rect x="5" y="5" width="90" height="90" rx="20" fill="#fff6e2"/>${PIPS[f].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${f===1?17:9.5}" fill="${f===1?'#d7263d':'#20353a'}"/>`).join('')}</svg>`;
+const cup = up => `<svg class="cup" viewBox="0 0 100 100" aria-hidden="true"><g ${up?'transform="rotate(-28 50 60) translate(0 -8)"':''}><path d="M27 12h46l13 72H14z" fill="#b5622d"/><path d="M27 12h12l-7 72H14z" fill="#d07b40"/><rect x="9" y="80" width="82" height="13" rx="6.5" fill="#7d3d18"/><rect x="24" y="8" width="52" height="9" rx="4.5" fill="#7d3d18"/><path d="M22 66h57" stroke="#ffdca8" stroke-width="2.5" stroke-dasharray="5 5"/></g></svg>`;
+const bidHtml = b => `<span class="d">${b.q}</span>${die(b.f)}<small>${pin(b.q, b.f)}</small>`;
+const qrSvg = t => { try{ const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({cellSize: 4, margin: 0, scalable: true}) }catch(e){ return '' } };
+
+/* ---------- navegación ---------- */
+let timers = [], chan = null, repaint = null, onClear = null;
+function clear(){ if(onClear){ onClear(); onClear = null } timers.forEach(clearInterval); timers = []; if(chan){ sb.removeChannel(chan); chan = null } repaint = null; closeOv() }
+const V = {};
+function go(v, a){ clear(); scrollTo(0, 0); return V[v](a) }
+function nav(items){ $('#nav').innerHTML = [['juegos','Juegos'], ...items, ['reglas','Reglas']].map(([id,l,on]) => `<button type="button" data-nav="${id}" class="${on?'on':''}">${esc(l)}</button>`).join(''); $$('[data-nav]').forEach(b => b.onclick = () => b.dataset.nav === 'reglas' ? reglas() : go(b.dataset.nav)) }
+function closeOv(){ $('#ov').innerHTML = '' }
+function overlay(h){ $('#ov').innerHTML = `<div class="overlay"><div class="panel" role="dialog" aria-modal="true">${h}</div></div>` }
+function confirmBox(t, d, ok, fn){ overlay(`<h2>${esc(t)}</h2><p class="soft">${esc(d)}</p><div class="row"><button type="button" id="cNo">Volver</button><button type="button" class="dudo" id="cSi">${esc(ok)}</button></div>`); $('#cNo').onclick = closeOv; $('#cSi').onclick = () => { closeOv(); fn() } }
+function reglas(){
+  overlay(`<h2>Reglas</h2><ul class="reglas">
+  <li><b>Cantar:</b> di cuántos dados de una pinta hay en toda la mesa. Se sube la cantidad (con cualquier pinta) o se mantiene la cantidad con una pinta mayor.</li>
+  <li><b>Ases:</b> son comodín. Para bajar a ases basta la mitad, redondeada hacia arriba (5 trenes → 3 ases). Para salir de ases: el doble más uno (3 ases → 7). No se parte con ases, salvo con un solo dado.</li>
+  <li><b>Dudo:</b> si hay menos de lo cantado, pierde un dado quien cantó. Si hay igual o más, lo pierde quien dudó.</li>
+  <li><b>Calzo:</b> si la cantidad es exacta, recuperas un dado (máximo los iniciales); si no, pierdes uno. Solo con la mitad o más de los dados en juego, o si te queda un dado.</li>
+  <li><b>Obligo:</b> la primera vez que quedas con un dado puedes obligar. <i>Abierto:</i> todos ven los dados ajenos y no los propios. <i>Cerrado:</i> solo ve sus dados quien tiene uno. En el obligo los ases no son comodín, no se calza y solo quien tiene un dado cambia la pinta.</li>
+  <li><b>Parte</b> quien perdió o ganó un dado, y elige hacia qué lado sigue la ronda. Gana el último con dados.</li></ul>
+  <button type="button" class="pri" id="rX">Entendido</button>`); $('#rX').onclick = closeOv;
+}
+const msgErr = e => /schema cache|could not find the function|does not exist/i.test(e.message) ? 'Falta ejecutar cachos.sql en Supabase.' : /fetch|network|load failed/i.test(e.message) ? 'Sin conexión. Reintentando…' : e.message;
+const rpc = async (fn, a) => { const {data, error} = await sb.rpc(fn, a); if(error) throw new Error(msgErr(error)); return data };
+const ping = () => { try{ chan?.send({type:'broadcast', event:'mesa', payload:{}})?.catch?.(() => {}) }catch(e){} };
+
+/* Sigue una mesa: aviso en vivo + consulta periódica de respaldo */
+function follow(code, token, paint){
+  let last = '', cur, busy = false, again = false, alive = true;
+  const load = async () => {
+    if(busy){ again = true; return } busy = true;
+    try{ const s = await rpc('cacho_state', {p_code: code, p_token: token || null});
+      if(alive && !(s && cur && s.rev < cur.rev)){ cur = s; const k = JSON.stringify(s); if(k !== last){ last = k; paint(s) } }
+    }catch(e){ if(alive && cur === undefined) app.innerHTML = `<section class="panel narrow"><p class="err">${esc(e.message)}</p></section>` }
+    busy = false; if(again && alive){ again = false; load() }
+  };
+  chan = sb.channel('cachos-' + code); chan.on('broadcast', {event:'mesa'}, load).subscribe();
+  timers.push(setInterval(load, 2500)); load();
+  const vis = () => { if(!document.hidden) load() }; document.addEventListener('visibilitychange', vis);
+  repaint = () => cur !== undefined && paint(cur);
+  onClear = () => { alive = false; document.removeEventListener('visibilitychange', vis) };
+  return load;
+}
+
+/* ---------- mesa: piezas compartidas ---------- */
+const nm = (s, seat) => esc(s.players.find(p => p.seat === seat)?.name || '');
+function verdict(s){
+  const r = s.result, b = s.bid; if(!r) return '';
+  const head = r.kind === 'dudo' ? `${nm(s, r.by)} dudó` : `${nm(s, r.by)} calzó`;
+  const hay = `Hay ${r.count} ${pin(r.count, b.f)}`;
+  const fin = r.delta < 0 ? `${nm(s, r.seat)} pierde un dado${r.out ? ' y queda fuera' : ''}` : r.delta > 0 ? `${nm(s, r.seat)} recupera un dado` : `${nm(s, r.seat)} calza y ya tenía todos sus dados`;
+  return `<p class="soft">${head} · cantaron ${b.q} ${pin(b.q, b.f)}</p><p class="d verd">${hay}</p><p class="d verd ${r.delta < 0 ? 'b' : 'g'}">${fin}</p>`;
+}
+function seats(s, meSeat){
+  const rev = s.phase === 'reveal', said = {}; (s.hist || []).forEach(h => said[h.seat] = h);
+  const wild = s.mode === 'normal';
+  return `<div class="seats">${s.players.map(p => {
+    const h = said[p.seat], on = !rev && s.turn === p.seat;
+    const d = p.dice?.length ? `<div class="dice">${p.dice.map(x => die(x, rev ? (x === s.bid?.f || (wild && x === 1) ? 'hit' : 'dim') : '')).join('')}</div>` : '';
+    return `<div class="seat ${on?'on':''} ${p.n || d ? '' : 'out'}">${d || cup(false)}<b>${esc(p.name)}${p.seat === meSeat ? ' (tú)' : ''}</b><div class="pips" role="img" aria-label="${dados(p.n)}">${'<i></i>'.repeat(p.n)}</div><div class="said">${p.n || rev ? (h ? `${h.q} ${die(h.f)}` : '') : 'Fuera'}</div></div>` }).join('')}</div>`;
+}
+const modeTxt = s => s.mode === 'abierto' ? 'Obligo abierto: ves los dados ajenos, no los tuyos. Ases sin comodín.' : s.mode === 'cerrado' ? 'Obligo cerrado: solo ve sus dados quien tiene uno. Ases sin comodín.' : '';
+
+/* ---------- jugador ---------- */
+V.join = () => {
+  nav([['admin','Anfitrión']]);
+  if(!sb){ app.innerHTML = '<section class="panel narrow"><h2>Sin conexión</h2><p class="soft">No se pudo cargar la conexión con la base de datos. Revisa tu internet y recarga.</p></section>'; return }
+  const me = ls(PKEY), code = (params.get('c') || me?.code || '').toUpperCase();
+  if(me?.token && me.code === code) return V.player();
+  app.innerHTML = `<section class="panel narrow stack"><h2>Únete a la mesa</h2><form id="f">
+    <label>Código de la partida<input id="jC" class="codein" value="${esc(code)}" maxlength="4" autocomplete="off" autocapitalize="characters" required></label>
+    <label>Tu nombre<input id="jN" value="${esc(ls('cachos-nombre') || '')}" maxlength="18" autocomplete="nickname" required></label>
+    <button class="pri">Entrar</button></form><p id="m" class="soft"></p></section>`;
+  $('#f').onsubmit = async e => { e.preventDefault(); $('#m').textContent = 'Entrando…'; try{ await join($('#jC').value, $('#jN').value); go('player') }catch(x){ $('#m').innerHTML = `<span class="err">${esc(x.message)}</span>` } };
+};
+async function join(code, name){
+  const d = await rpc('cacho_join', {p_code: code, p_name: name});
+  ls(PKEY, d); ls('cachos-nombre', d.name); params.delete('c'); history.replaceState(null, '', BASE + '?c=' + d.code); params.set('c', d.code);
+}
+function forget(){ ls(PKEY, null); params.delete('c'); history.replaceState(null, '', BASE); go('join') }
+
+/* mínimo de cantidad válido para una pinta (la base de datos vuelve a validar) */
+function minQ(s, f){
+  const b = s.bid, one = s.me.n === 1;
+  if(!b) return s.mode === 'normal' && f === 1 && !one ? Infinity : 1;
+  if(s.mode !== 'normal') return f === b.f ? b.q + 1 : one ? (f > b.f ? b.q : b.q + 1) : Infinity;
+  if(b.f === 1) return f === 1 ? b.q + 1 : 2 * b.q + 1;
+  if(f === 1) return Math.ceil(b.q / 2);
+  return f > b.f ? b.q : b.q + 1;
+}
+V.player = () => {
+  const me = ls(PKEY); if(!me) return V.join();
+  const mesa = ls('cachos-mesa'), host = mesa && mesa.code === me.code;
+  nav([host ? ['mesa','Ver mesa'] : ['admin','Anfitrión']]);
+  let up = false, upRound = -1, sel = null, dir = 1, selRev = -1, sending = false, load, err = '';
+  const act = async (kind, x = {}) => {
+    if(sending) return; sending = true; err = ''; repaint();
+    try{ await rpc('cacho_act', {p_token: me.token, p_kind: kind, p_rev: x.rev, p_q: x.q ?? null, p_f: x.f ?? null, p_dir: x.dir ?? null, p_mode: x.mode ?? null}); ping() }catch(e){ err = e.message }
+    sending = false; await load(); if(repaint) repaint();
+  };
+  const paint = s => {
+    if(!s || !s.me){ app.innerHTML = `<section class="panel narrow stack"><h2>${s ? 'Ya no estás en esta mesa' : 'La partida ya no existe'}</h2><button class="pri" type="button" id="o">Unirme a otra</button></section>`; $('#o').onclick = forget; return }
+    const m = s.me, dis = sending ? 'disabled' : '';
+    if(s.status === 'lobby'){
+      app.innerHTML = `<section class="panel narrow stack"><div><p class="soft">Partida ${esc(s.code)}</p><h2>Estás en la mesa, ${esc(m.name)}</h2><p class="soft">Espera a que el anfitrión empiece.</p></div>
+        <ul class="pl">${s.players.map(p => `<li><b>${esc(p.name)}</b></li>`).join('')}</ul>
+        ${host ? '<button type="button" class="pri" id="hs">Volver a la sala para empezar</button>' : ''}<button type="button" id="o">Salir</button></section>`;
+      if(host) $('#hs').onclick = () => go('mesa');
+      $('#o').onclick = async () => { try{ await rpc('cacho_leave', {p_token: me.token}); ping() }catch(e){} forget() }; return;
+    }
+    if(s.status === 'cancelled'){ app.innerHTML = `<section class="panel narrow stack"><h2>El anfitrión cerró la partida</h2><button class="pri" type="button" id="o">Unirme a otra</button></section>`; $('#o').onclick = forget; return }
+    if(s.status === 'finished'){
+      app.innerHTML = `<div class="ph stack narrow"><section class="panel center"><p class="soft">Ganó la partida</p><p class="d win">${esc(s.winner)}</p>${verdict(s)}</section>${seats(s, m.seat)}<p class="soft">Si el anfitrión pide revancha, sigues en la mesa automáticamente.</p>
+        ${host ? '<button type="button" class="pri" id="hs">Ir a la mesa para la revancha</button>' : ''}<button type="button" id="o">Unirme a otra partida</button></div>`;
+      if(host) $('#hs').onclick = () => go('mesa'); $('#o').onclick = forget; return;
+    }
+    if(upRound !== s.round){ up = false; upRound = s.round; dir = 1 }
+    const mine = s.turn === m.seat, rev = s.phase === 'reveal';
+    let ctl = '';
+    if(rev) ctl = `<button type="button" class="pri" id="nx" ${dis}>Siguiente ronda</button>`;
+    else if(s.phase === 'oblige') ctl = mine ? `<section class="panel stack"><div><h3>Te queda un dado. ¿Obligas?</h3><p class="soft">Solo puedes hacerlo ahora.</p></div>
+        <button type="button" data-ob="abierto" ${dis}>Obligo abierto</button><button type="button" data-ob="cerrado" ${dis}>Obligo cerrado</button><button type="button" data-ob="normal" ${dis}>Ronda normal</button></section>`
+      : `<p class="soft center">${nm(s, s.turn)} tiene un dado y decide si obliga.</p>`;
+    else if(mine){
+      if(selRev !== s.rev || !sel){ selRev = s.rev; const fs = [2,3,4,5,6,1].filter(f => minQ(s, f) <= s.total); const f = s.bid && fs.includes(s.bid.f) ? s.bid.f : fs[0]; sel = f ? {f, q: minQ(s, f)} : {f: 0} }
+      const lo = sel.f ? minQ(s, sel.f) : 0;
+      ctl = `<section class="panel stack">${sel.f ? `
+        <div class="pintas" role="group" aria-label="Pinta">${[1,2,3,4,5,6].map(f => `<button type="button" data-f="${f}" aria-pressed="${sel.f === f}" ${minQ(s, f) > s.total ? 'disabled' : ''}>${die(f)}</button>`).join('')}</div>
+        <div class="qty"><button type="button" id="qm" aria-label="Menos" ${sel.q <= lo ? 'disabled' : ''}>−</button><span class="d" aria-live="polite">${sel.q}</span><button type="button" id="qp" aria-label="Más" ${sel.q >= s.total ? 'disabled' : ''}>+</button></div>
+        ${!s.bid && s.players.filter(p => p.n > 0).length > 2 ? `<button type="button" id="dr">Sigue ${nm(s, nextSeat(s, dir))} · cambiar sentido</button>` : ''}
+        <button type="button" class="pri" id="bd" ${dis}>Cantar ${sel.q} ${pin(sel.q, sel.f)}</button>` : '<p class="soft">No se puede subir más este canto.</p>'}
+        ${s.bid ? `<div class="row"><button type="button" class="dudo" id="du" ${dis}>Dudo</button>${m.can_calzar ? `<button type="button" id="ca" ${dis}>Calzo</button>` : ''}</div>` : ''}</section>`;
+    }
+    const cover = m.dice ? (up ? `<span class="dice">${m.dice.map(x => die(x)).join('')}</span>` : `<span>Toca para mirar tus dados<br><span class="soft">${dados(m.n)}</span></span>`)
+      : `<span>${s.phase === 'oblige' ? 'Dados tapados hasta que decida' : 'No puedes ver tus dados'}<br><span class="soft">${dados(m.n)}</span></span>`;
+    app.innerHTML = `<div class="ph stack narrow">
+      <section class="center">${rev ? verdict(s) : `<p class="d turno">${mine ? 'Tu turno' : 'Turno de ' + nm(s, s.turn)}</p>
+        ${s.bid ? `<div class="bid" style="--s:58px">${bidHtml(s.bid)}</div><p class="soft">Cantó ${nm(s, s.bid.seat)} · ${dados(s.total)} en la mesa</p>` : `<p class="soft">${s.phase === 'oblige' ? '' : (mine ? 'Partes tú' : 'Aún no hay canto') + ' · '}${dados(s.total)} en la mesa</p>`}`}
+        ${modeTxt(s) ? `<p class="soft">${modeTxt(s)}</p>` : ''}</section>
+      ${rev ? '' : m.n ? `<button type="button" class="mine" id="mc" ${m.dice ? '' : 'disabled style="opacity:1"'} aria-expanded="${up}">${cup(up && m.dice)}${cover}</button>` : '<p class="soft center">Quedaste sin dados. Puedes seguir mirando.</p>'}
+      ${rev ? ctl + seats(s, m.seat) : (mine ? ctl + seats(s, m.seat) : seats(s, m.seat) + ctl)}
+      ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}</div>`;
+    const on = (id, fn) => { const el = $('#' + id); if(el) el.onclick = fn };
+    on('mc', () => { up = !up; paint(s) });
+    on('nx', () => act('next', {rev: s.rev}));
+    $$('[data-ob]').forEach(b => b.onclick = () => act('obligar', {rev: s.rev, mode: b.dataset.ob}));
+    $$('[data-f]').forEach(b => b.onclick = () => { const f = +b.dataset.f; sel = {f, q: minQ(s, f)}; paint(s) });
+    on('qm', () => { sel.q--; paint(s) }); on('qp', () => { sel.q++; paint(s) }); on('dr', () => { dir = -dir; paint(s) });
+    on('bd', () => act('bid', {rev: s.rev, q: sel.q, f: sel.f, dir}));
+    on('du', () => act('dudo', {rev: s.rev})); on('ca', () => act('calzo', {rev: s.rev}));
+  };
+  load = follow(me.code, me.token, paint);
+};
+function nextSeat(s, d){ const a = s.players.filter(p => p.n > 0).map(p => p.seat), i = a.indexOf(s.me.seat); return a[(i + d + a.length) % a.length] }
+
+/* ---------- anfitrión ---------- */
+V.admin = async () => {
+  if(!sb) return V.join();
+  nav([['join','Soy jugador']]); app.innerHTML = '<p class="soft">Cargando…</p>';
+  const {data: {session}} = await sb.auth.getSession();
+  if(session){ const {data: ok} = await sb.rpc('is_host'); if(ok) return go('nueva') }
+  app.innerHTML = `<section class="panel narrow stack"><div><h2>Anfitrión</h2><p class="soft">Usa el mismo correo y contraseña de Cronodisco.</p></div>
+    ${session ? `<p class="err">La cuenta ${esc(session.user.email)} aún no está aprobada como anfitrión.</p>` : ''}
+    <form id="f"><label>Correo<input id="e" type="email" autocomplete="username" required></label><label>Contraseña<input id="p" type="password" autocomplete="current-password" required></label><button class="pri">Ingresar</button></form>
+    <p id="m" class="soft"></p><a class="btn" href="${REGISTRO}">Crear usuario en Cronodisco</a></section>`;
+  $('#f').onsubmit = async e => { e.preventDefault(); $('#m').textContent = 'Ingresando…';
+    const {error} = await sb.auth.signInWithPassword({email: $('#e').value.trim(), password: $('#p').value});
+    if(error) $('#m').innerHTML = `<span class="err">${esc(/invalid/i.test(error.message) ? 'Correo o contraseña incorrectos.' : error.message)}</span>`; else go('admin') };
+};
+V.juegos = () => { location.href = '../juegos/' };
+V.salir = async () => { await sb.auth.signOut({scope: 'local'}); go('join') };
+V.nueva = async () => {
+  nav([['join','Soy jugador'],['salir','Salir']]);
+  app.innerHTML = '<p class="soft">Cargando…</p>';
+  const {data, error} = await sb.from('cacho_games').select('id,code,status,winner,created_at').order('created_at', {ascending: false}).limit(12);
+  if(error){ app.innerHTML = `<section class="panel narrow"><p class="err">${esc(/cacho_games/.test(error.message) ? 'Falta ejecutar cachos.sql en Supabase.' : error.message)}</p></section>`; return }
+  const lbl = {lobby:'En sala', playing:'En juego', finished:'Terminada', cancelled:'Cerrada'};
+  app.innerHTML = `<div class="narrow stack"><section class="panel stack"><h2>Nueva partida</h2>
+    <label>Dados por jugador<select id="oD"><option>5</option><option>4</option><option>3</option></select></label>
+    <div><label class="chk"><input type="checkbox" id="oC" checked>Se puede calzar</label><label class="chk"><input type="checkbox" id="oO" checked>Se puede obligar con un dado</label></div>
+    <button type="button" class="pri" id="cr">Crear sala</button><p id="m"></p></section>
+    ${data.length ? `<section class="panel stack"><h3>Partidas</h3><ul class="pl">${data.map(g => `<li><b>${esc(g.code)}</b><span class="soft">${lbl[g.status]}${g.winner ? ' · ganó ' + esc(g.winner) : ''}</span>${g.status !== 'cancelled' ? `<button type="button" data-g="${esc(g.id)}" data-c="${esc(g.code)}">Abrir</button>` : ''}</li>`).join('')}</ul></section>` : ''}</div>`;
+  $('#cr').onclick = async e => { e.target.disabled = true; try{ ls('cachos-mesa', await rpc('cacho_create', {p_dice: +$('#oD').value, p_calzar: $('#oC').checked, p_obligar: $('#oO').checked})); go('mesa') }catch(x){ e.target.disabled = false; $('#m').innerHTML = `<span class="err">${esc(x.message)}</span>` } };
+  $$('[data-g]').forEach(b => b.onclick = () => { ls('cachos-mesa', {id: b.dataset.g, code: b.dataset.c}); go('mesa') });
+};
+V.mesa = () => {
+  const g = ls('cachos-mesa'); if(!g) return go('admin');
+  const mine = () => ls(PKEY)?.code === g.code, link = BASE + '?c=' + g.code;
+  nav([['nueva','Partidas'], ...(mine() ? [['player','Mis dados']] : [])]);
+  let load, err = '', built = false;
+  const run = async (fn, a = {}) => { err = ''; try{ await rpc(fn, {p_game: g.id, ...a}); ping() }catch(e){ err = e.message } await load(); if(repaint) repaint() };
+  const manage = s => {
+    overlay(`<h2>Jugadores</h2><p class="soft">Usa Reconectar si alguien cambió de celular o navegador: podrá entrar de nuevo con su mismo nombre.</p><ul class="pl">${s.players.map(p => `<li><b>${esc(p.name)}</b><button type="button" data-rc="${p.seat}">Reconectar</button>${p.n ? `<button type="button" class="danger" data-ki="${p.seat}">Sacar</button>` : ''}</li>`).join('')}</ul><p class="soft">Si sacas a alguien, la ronda en curso se tira de nuevo.</p><p id="mm" class="soft"></p><div class="row"><button type="button" class="danger" id="cl">Cerrar partida</button><button type="button" class="pri" id="ox">Listo</button></div>`);
+    $('#ox').onclick = closeOv; $('#cl').onclick = () => confirmBox('¿Cerrar la partida?', 'Termina para todos los jugadores.', 'Cerrar partida', () => run('cacho_close'));
+    $$('[data-rc]').forEach(b => b.onclick = async () => { await run('cacho_release', {p_seat: +b.dataset.rc}); $('#mm').textContent = err || 'Listo: ya puede entrar con el código y su mismo nombre.' });
+    $$('[data-ki]').forEach(b => b.onclick = () => { const n = s.players.find(p => p.seat === +b.dataset.ki).name; confirmBox(`¿Sacar a ${n}?`, 'Pierde todos sus dados.', 'Sacar', () => run('cacho_kick', {p_seat: +b.dataset.ki})) });
+  };
+  const paint = s => {
+    if(!s || s.status === 'cancelled'){ app.innerHTML = `<section class="panel narrow stack"><h2>Partida cerrada</h2><button type="button" class="pri" id="n">Nueva partida</button></section>`; $('#n').onclick = () => go('nueva'); return }
+    const e = err ? `<p class="err" role="alert">${esc(err)}</p>` : '';
+    if(s.status === 'lobby'){
+      if(!built){ built = true;
+        app.innerHTML = `<div class="lobby"><section class="panel stack center"><div class="qr" style="width:100%">${qrSvg(link)}</div><p class="soft">Escanea o escribe el código</p><p class="code">${esc(g.code)}</p>
+          <div class="row" style="width:100%"><button type="button" id="cp">Copiar enlace</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Únete a mi mesa de cachos: ' + link + ' (código ' + g.code + ')')}">WhatsApp</a></div></section>
+          <section class="panel stack"><h2>Jugadores</h2><ul class="pl" id="pl"></ul>
+          <form id="yo" class="row" ${mine() ? 'hidden' : ''}><input id="yn" maxlength="18" placeholder="Tu nombre" aria-label="Tu nombre" value="${esc(ls('cachos-nombre') || '')}"><button>Jugar en este equipo</button></form>
+          <button type="button" class="pri" id="st">Empezar partida</button><button type="button" class="danger" id="cl">Cerrar sala</button><div id="le"></div></section></div>`;
+        $('#cp').onclick = async ev => { try{ await navigator.clipboard.writeText(link); ev.target.textContent = 'Enlace copiado' }catch(x){ err = link; repaint() } };
+        $('#yo').onsubmit = async ev => { ev.preventDefault(); err = ''; try{ await join(g.code, $('#yn').value); ping(); $('#yo').hidden = true; nav([['nueva','Partidas'],['player','Mis dados']]) }catch(x){ err = x.message } await load(); if(repaint) repaint() };
+        $('#st').onclick = async () => { await run('cacho_start'); if(!err && mine()) go('player') };
+        $('#cl').onclick = () => confirmBox('¿Cerrar la sala?', 'Los jugadores verán que se cerró.', 'Cerrar sala', () => run('cacho_close'));
+      }
+      $('#pl').innerHTML = s.players.map(p => `<li><b>${esc(p.name)}</b><button type="button" data-rc="${p.seat}">Reconectar</button><button type="button" class="danger" data-ki="${p.seat}">Sacar</button></li>`).join('') || '<li><span class="soft">Esperando jugadores…</span></li>';
+      $$('[data-ki]').forEach(b => b.onclick = () => run('cacho_kick', {p_seat: +b.dataset.ki}));
+      $$('[data-rc]').forEach(b => b.onclick = async () => { await run('cacho_release', {p_seat: +b.dataset.rc}); if(!err) $('#le').innerHTML = '<p class="soft">Listo: ya puede entrar de nuevo con su mismo nombre.</p>' });
+      $('#st').disabled = s.players.length < 2; $('#st').textContent = s.players.length < 2 ? 'Faltan jugadores (mínimo 2)' : `Empezar con ${s.players.length} jugadores`; $('#le').innerHTML = e; return;
+    }
+    built = false; const rev = s.phase === 'reveal', fin = s.status === 'finished';
+    app.innerHTML = `<div class="tbl stack"><section class="center" style="min-height:230px">${fin ? `<p class="soft">Ganó la partida</p><p class="d win">${esc(s.winner)}</p>${verdict(s)}`
+      : rev ? verdict(s) : `<p class="d turno" style="font-size:34px">Turno de ${nm(s, s.turn)}</p>${s.bid ? `<div class="bid">${bidHtml(s.bid)}</div><p class="soft">Cantó ${nm(s, s.bid.seat)}</p>` : `<p>${s.phase === 'oblige' ? 'Le queda un dado: decide si obliga' : 'Parte la ronda'}</p>`}`}
+      <p class="soft">Ronda ${s.round} · ${dados(s.total)} en la mesa${s.mode === 'abierto' ? ' · Obligo abierto' : s.mode === 'cerrado' ? ' · Obligo cerrado' : ''}</p></section>
+      ${seats(s)}${e}<div class="row" style="justify-content:center">${fin ? '<button type="button" class="pri" id="rv">Revancha</button><button type="button" id="nu">Nueva sala</button>' : `${rev ? '<button type="button" class="pri" id="nx">Siguiente ronda</button>' : ''}<button type="button" id="ma">Jugadores</button>`}</div></div>`;
+    const on = (id, fn) => { const el = $('#' + id); if(el) el.onclick = fn };
+    on('nx', () => run('cacho_host_next', {p_rev: s.rev})); on('ma', () => manage(s)); on('nu', () => go('nueva'));
+    on('rv', async () => { await run('cacho_start'); if(!err && mine()) go('player') });
+  };
+  load = follow(g.code, null, paint);
+};
+
+window.addEventListener('hashchange', () => { if(location.hash === '#admin') go('admin') });
+go(location.hash === '#admin' ? 'admin' : 'join');
+</script>
+</body>
+</html>
